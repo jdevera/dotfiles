@@ -18,8 +18,25 @@ properties:
           type: string
           description: Homepage of the package
         brew:
-          type: string
-          description: Homebrew formula name
+          description: Homebrew formula name or object with package and optional link policy
+          oneOf:
+            - type: string
+              minLength: 1
+            - type: object
+              required: [package]
+              properties:
+                package:
+                  type: string
+                  minLength: 1
+                  description: Homebrew formula name
+                link:
+                  type: boolean
+                  description: |-
+                    Link the formula into the Homebrew prefix. False skips linking
+                    on install and ensures the formula remains unlinked on later
+                    Bundle runs. Omit to use Homebrew's default linking behavior.
+                    Dependencies retain their normal linking behavior.
+              additionalProperties: false
         apt:
           type: string
           description: Debian/Ubuntu APT package name

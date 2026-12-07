@@ -38,7 +38,7 @@ name listed in `packages.yml` with no matching spec fails validation at step
 005. `package_method.tmpl` is the one place that decides a package's method.
 
 Only touch **`home/.chezmoidata/.package_specs.schema.yml`** if you introduce a
-brand-new install *method* (rare).
+new install method or extend an existing method's supported options.
 
 ## Install-method priority (the important part)
 
@@ -74,6 +74,29 @@ cross-platform coverage.
 Add **`check: { command: <bin> }`** to a `script` spec so the install is skipped
 when the command is already present. The mise tier ignores `check`: it is
 declarative, so a mise package is always declared in conf.d.
+
+### Homebrew formula options
+
+Use a formula name for normal Homebrew behavior, or a table with `package` and
+an optional boolean `link`:
+
+```yaml
+openssh:
+  brew:
+    package: openssh
+    link: false
+```
+
+This renders `brew "openssh", link: false` in the existing Bundle input. Bundle
+installs with `--skip-link` and enforces the unlinked state on later runs, even
+when no upgrade is needed. Ordinary Homebrew upgrades preserve an unlinked keg.
+Dependencies still install and link normally. Omit `link` for Homebrew's default
+behavior; `link: true` explicitly requests linking, including force-linking a
+keg-only formula.
+
+OpenSSH is gated with `only_when: [macos]` in `packages.yml`. Call its converter
+via `/opt/homebrew/opt/openssh/bin/ssh-keygen` without adding it to PATH, so daily
+SSH and ssh-add keep using Apple's tools. Linux uses native OpenSSH.
 
 ### The mise tier
 
@@ -195,6 +218,5 @@ PREK_HOME="${TMPDIR:-/tmp}/codex-prek-home" prek run --all-files
   state (e.g. remove a stale binary), add a `run_once_after_NNN-*.sh.tmpl` with a
   `# EXPIRES: YYYY-MM-DD` marker. The prek `no-expired-scripts` hook fails once
   that date passes, so the dead script gets pruned. See
-  `home/.chezmoiscripts/run_once_after_060-migrate-eget-to-mise.sh.tmpl`.
-- Follow the commit convention: `Component: Short description`, no
-  `Co-Authored-By` lines.
+  `home/.chezmoiscripts/run_once_after_090-prune-mise-global-config.sh.tmpl`.
+- Follow the commit convention and authorship-trailer requirements in `AGENTS.md`.

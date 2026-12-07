@@ -31,7 +31,15 @@
 {{-   if eq $method "mas" -}}
 {{-     $detail = toString $spec.mas -}}
 {{-   else if eq $method "brew" -}}
-{{-     $detail = $spec.brew -}}
+{{-     $val := $spec.brew -}}
+{{-     if kindIs "string" $val -}}
+{{-       $detail = $val -}}
+{{-     else -}}
+{{-       $detail = $val.package -}}
+{{-       if hasKey $val "link" -}}
+{{-         $detail = printf "%s (link: %t)" $detail $val.link -}}
+{{-       end -}}
+{{-     end -}}
 {{-   else if eq $method "cask" -}}
 {{-     $detail = $spec.cask -}}
 {{-   else if eq $method "apt" -}}

@@ -2,6 +2,8 @@
     This script validates the package data:
       - every package listed in packages.yml is present in the
         softwarePackages registry;
+      - every brew spec is a non-empty formula name or a table with a
+        non-empty string `package` and an optional boolean `link`;
       - every mise spec written as a table has a string `tool`, and its
         `post_install`, when present, is a list of strings.
     It is run early so that the chezmoi run can be aborted early if the data
@@ -24,6 +26,29 @@
 {{-     end }}
 {{- end -}}
 {{- range $name, $spec := .softwarePackages -}}
+{{-     if hasKey $spec "brew" -}}
+{{-         $b := $spec.brew -}}
+{{-         if kindIs "string" $b -}}
+{{-             if not $b -}}
+{{-                 $errors = append $errors (printf "%s: brew must be a non-empty formula name" $name) -}}
+{{-             end -}}
+{{-         else if kindIs "map" $b -}}
+{{-             $package := get $b "package" -}}
+{{-             if not (and (kindIs "string" $package) $package) -}}
+{{-                 $errors = append $errors (printf "%s: a brew table needs a non-empty string package" $name) -}}
+{{-             end -}}
+{{-             if and (hasKey $b "link") (not (kindIs "bool" $b.link)) -}}
+{{-                 $errors = append $errors (printf "%s: brew link must be a boolean" $name) -}}
+{{-             end -}}
+{{-             range $key, $_ := $b -}}
+{{-                 if not (has $key (list "package" "link")) -}}
+{{-                     $errors = append $errors (printf "%s: unknown brew option %q" $name $key) -}}
+{{-                 end -}}
+{{-             end -}}
+{{-         else -}}
+{{-             $errors = append $errors (printf "%s: brew must be a formula name or a table" $name) -}}
+{{-         end -}}
+{{-     end -}}
 {{-     if and (hasKey $spec "mise") (not (kindIs "string" $spec.mise)) -}}
 {{-         $m := $spec.mise -}}
 {{-         if not (kindIs "map" $m) -}}

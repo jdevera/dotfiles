@@ -36,7 +36,16 @@
 {{-   if eq $method "mas" -}}
 {{-     $mas = set $mas $name (toString $spec.mas) -}}
 {{-   else if eq $method "brew" -}}
-{{-     $brew = append $brew (printf "brew %s" ($spec.brew | quote)) -}}
+{{-     $val := $spec.brew -}}
+{{-     if kindIs "string" $val -}}
+{{-       $brew = append $brew (printf "brew %s" ($val | quote)) -}}
+{{-     else -}}
+{{-       $line := printf "brew %s" ($val.package | quote) -}}
+{{-       if hasKey $val "link" -}}
+{{-         $line = printf "%s, link: %t" $line $val.link -}}
+{{-       end -}}
+{{-       $brew = append $brew $line -}}
+{{-     end -}}
 {{-   else if eq $method "cask" -}}
 {{-     $brew = append $brew (printf "cask %s" ($spec.cask | quote)) -}}
 {{-   else if eq $method "apt" -}}
