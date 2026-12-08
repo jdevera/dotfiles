@@ -319,6 +319,9 @@ softwarePackages:
     cask: vlc
   windows-app:
     cask: windows-app
+  wireguard:
+    homepage: https://www.wireguard.com
+    mas: 1451685025
   wireshark-app:
     cask: wireshark-app
   zoom:

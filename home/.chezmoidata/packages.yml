@@ -134,6 +134,8 @@ packages:
     only_when: [macos]
   - name: windows-app
     only_when: [macos]
+  - name: wireguard
+    only_when: [macos]
   - name: wireshark-app
     only_when: [macos]
   - name: zoom
