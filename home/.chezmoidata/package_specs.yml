@@ -219,12 +219,6 @@ softwarePackages:
   ondir:
     brew: ondir
     apt: ondir
-  openssh:
-    description: OpenSSL-backed ssh-keygen for converting existing Ed25519 keys to PKCS#8
-    brew:
-      package: openssh
-      # Keep Apple's SSH tools on PATH for Apple extensions and Keychain integration.
-      link: false
   opentofu:
     homepage: https://opentofu.org
     brew: opentofu

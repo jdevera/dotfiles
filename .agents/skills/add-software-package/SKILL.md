@@ -81,22 +81,23 @@ Use a formula name for normal Homebrew behavior, or a table with `package` and
 an optional boolean `link`:
 
 ```yaml
-openssh:
+example-tool:
   brew:
-    package: openssh
+    package: example-tool
     link: false
 ```
 
-This renders `brew "openssh", link: false` in the existing Bundle input. Bundle
-installs with `--skip-link` and enforces the unlinked state on later runs, even
-when no upgrade is needed. Ordinary Homebrew upgrades preserve an unlinked keg.
-Dependencies still install and link normally. Omit `link` for Homebrew's default
-behavior; `link: true` explicitly requests linking, including force-linking a
-keg-only formula.
+This renders `brew "example-tool", link: false` in the existing Bundle input.
+Bundle installs with `--skip-link` and enforces the unlinked state on later
+runs, even when no upgrade is needed. Ordinary Homebrew upgrades preserve an
+unlinked keg. Dependencies still install and link normally.
 
-OpenSSH is gated with `only_when: [macos]` in `packages.yml`. Call its converter
-via `/opt/homebrew/opt/openssh/bin/ssh-keygen` without adding it to PATH, so daily
-SSH and ssh-add keep using Apple's tools. Linux uses native OpenSSH.
+Omit `link` for Homebrew's default behavior; `link: true` explicitly requests
+linking, including force-linking a keg-only formula. Use `link: false` when a
+formula should be installed without replacing the commands selected on PATH.
+Its binaries remain available under the prefix returned by
+`brew --prefix <formula>`. This option is supported only for Homebrew formulas,
+not casks; platform gating still belongs in `packages.yml` via `only_when`.
 
 ### The mise tier
 

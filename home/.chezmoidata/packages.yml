@@ -29,8 +29,6 @@ packages:
   - neovim
   - node
   - ondir
-  - name: openssh
-    only_when: [macos]
   - name: opentofu
     only_when: [personal]
   - prek
