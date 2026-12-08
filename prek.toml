@@ -2,12 +2,11 @@
 # alternative used to lint this repo:
 #
 #     PREK_HOME="${TMPDIR:-/tmp}/codex-prek-home" prek run --all-files
-#                                  # run every hook inside Codex sandbox
-#     prek install                 # install the git pre-commit hook
-#
-# For now this only guards against expired one-shot scripts; more hooks and a
-# CI job that runs them over all files will follow.
+#                                  # run the file checks inside Codex sandbox
+#     prek install                 # install the pre-commit and commit-msg hooks
 #:schema https://www.schemastore.org/prek.json
+
+default_install_hook_types = ["pre-commit", "commit-msg"]
 
 [[repos]]
 repo = "local"
@@ -19,3 +18,12 @@ entry = "tools/check-expired-scripts"
 language = "script"
 pass_filenames = false
 always_run = true
+stages = ["pre-commit"]
+
+[[repos.hooks]]
+id = "commit-message"
+name = "commit message follows repo convention"
+entry = "tools/check-commit-message"
+language = "script"
+always_run = true
+stages = ["commit-msg"]

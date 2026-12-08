@@ -150,9 +150,13 @@ All secrets are stored in 1Password and accessed via `onepasswordRead` in templa
 
 Commit messages follow the format: `Component: Short description`
 
-Use the body to explain the motivation and resulting behavior, including what
-non-obvious settings do and why particular values were chosen when useful.
-Limit explanatory prose to one concise paragraph.
+Use a case-sensitive component from `tools/commit-components.txt`. Add a new
+component to that allowlist when needed. Agents must ask the operator before
+adding a component. Run `prek install` to enable the commit message check.
+
+A body is optional. Separate any content after the subject with a blank line.
+When a body is useful, explain the motivation and resulting behavior, including
+non-obvious settings or values, in one concise paragraph.
 
 Keep unrelated changes in separate commits. For a batch of closely related
 changes, summarize their shared purpose in the subject, then add a blank line

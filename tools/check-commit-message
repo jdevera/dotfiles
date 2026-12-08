@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+fail() {
+    printf 'Commit message: %s\n' "$*" >&2
+    exit 1
+}
+
+allowlist="${BASH_SOURCE[0]%/*}/commit-components.txt"
+[[ $# == 1 && -r $1 ]] || fail "expected a readable commit message file."
+[[ -r $allowlist ]] || fail "cannot read tools/commit-components.txt."
+
+# Use Git's comment and whitespace handling for editor-generated messages.
+message=$(git stripspace --strip-comments < "$1")
+subject=${message%%$'\n'*}
+subject_pattern='^([^:]+): ([^[:space:]].*)$'
+[[ $subject =~ $subject_pattern ]] || fail "use 'Component: Short description' as the subject."
+component=${BASH_REMATCH[1]}
+
+if ! LC_ALL=C grep -Fxq -- "$component" "$allowlist"; then
+    printf 'Commit message: component %q is not in tools/commit-components.txt (case-sensitive).\n' "$component" >&2
+    printf '%s\n' 'If this needs a new component, add it to the allowlist. Agents must ask the operator before adding one.' >&2
+    exit 1
+fi
+
+body=${message#"$subject"}
+[[ -z $body || $body == $'\n\n'* ]] ||
+    fail "add a blank line between the subject and any following content."
