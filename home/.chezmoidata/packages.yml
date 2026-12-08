@@ -31,6 +31,8 @@ packages:
   - ondir
   - name: openssh
     only_when: [macos]
+  - name: opentofu
+    only_when: [personal]
   - prek
   - qmd
   - ripgrep
@@ -106,7 +108,13 @@ packages:
     only_when: [macos]
   - name: google-chrome
     only_when: [macos]
+  - name: herdr-app
+    only_when: [macos]
+  - name: little-snitch
+    only_when: [macos]
   - name: lulu
+    only_when: [macos, work]
+  - name: markdown-preview
     only_when: [macos]
   - name: meetingbar
     only_when: [macos]

@@ -225,6 +225,11 @@ softwarePackages:
       package: openssh
       # Keep Apple's SSH tools on PATH for Apple extensions and Keychain integration.
       link: false
+  opentofu:
+    homepage: https://opentofu.org
+    brew: opentofu
+    dnf: opentofu
+    mise: aqua:opentofu/opentofu
   sevenzip:
     brew: sevenzip
     apt: 7zip
@@ -292,8 +297,14 @@ softwarePackages:
     cask: foobar2000
   google-chrome:
     cask: google-chrome
+  herdr-app:
+    cask: herdr-app
+  little-snitch:
+    cask: little-snitch
   lulu:
     cask: lulu
+  markdown-preview:
+    cask: markdown-preview
   meetingbar:
     cask: meetingbar
   menumeters:
