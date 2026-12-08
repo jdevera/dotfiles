@@ -4,6 +4,8 @@
         softwarePackages registry;
       - every brew spec is a non-empty formula name or a table with a
         non-empty string `package` and an optional boolean `link`;
+      - every cask spec is a non-empty cask name or a table with a
+        non-empty string `package` and an optional boolean `requires_admin`;
       - every mise spec written as a table has a string `tool`, and its
         `post_install`, when present, is a list of strings.
     It is run early so that the chezmoi run can be aborted early if the data
@@ -47,6 +49,29 @@
 {{-             end -}}
 {{-         else -}}
 {{-             $errors = append $errors (printf "%s: brew must be a formula name or a table" $name) -}}
+{{-         end -}}
+{{-     end -}}
+{{-     if hasKey $spec "cask" -}}
+{{-         $c := $spec.cask -}}
+{{-         if kindIs "string" $c -}}
+{{-             if not $c -}}
+{{-                 $errors = append $errors (printf "%s: cask must be a non-empty cask name" $name) -}}
+{{-             end -}}
+{{-         else if kindIs "map" $c -}}
+{{-             $package := get $c "package" -}}
+{{-             if not (and (kindIs "string" $package) $package) -}}
+{{-                 $errors = append $errors (printf "%s: a cask table needs a non-empty string package" $name) -}}
+{{-             end -}}
+{{-             if and (hasKey $c "requires_admin") (not (kindIs "bool" $c.requires_admin)) -}}
+{{-                 $errors = append $errors (printf "%s: cask requires_admin must be a boolean" $name) -}}
+{{-             end -}}
+{{-             range $key, $_ := $c -}}
+{{-                 if not (has $key (list "package" "requires_admin")) -}}
+{{-                     $errors = append $errors (printf "%s: unknown cask option %q" $name $key) -}}
+{{-                 end -}}
+{{-             end -}}
+{{-         else -}}
+{{-             $errors = append $errors (printf "%s: cask must be a cask name or a table" $name) -}}
 {{-         end -}}
 {{-     end -}}
 {{-     if and (hasKey $spec "mise") (not (kindIs "string" $spec.mise)) -}}

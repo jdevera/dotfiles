@@ -312,20 +312,28 @@ softwarePackages:
   orbstack:
     cask: orbstack
   private-internet-access:
-    cask: private-internet-access
+    cask:
+      package: private-internet-access
+      requires_admin: true
   rocket:
     cask: rocket
   vlc:
     cask: vlc
   windows-app:
-    cask: windows-app
+    cask:
+      package: windows-app
+      requires_admin: true
   wireguard:
     homepage: https://www.wireguard.com
     mas: 1451685025
   wireshark-app:
-    cask: wireshark-app
+    cask:
+      package: wireshark-app
+      requires_admin: true
   zoom:
-    cask: zoom
+    cask:
+      package: zoom
+      requires_admin: true
   textual:
     cask: textual
   thaw@beta:

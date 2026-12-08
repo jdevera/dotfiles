@@ -16,6 +16,7 @@
 
 {{- /* Method collections */ -}}
 {{- $brew := list -}}
+{{- $brewAdmin := list -}}
 {{- $mas := dict -}}
 {{- $apt := list -}}
 {{- $dnf := list -}}
@@ -47,7 +48,19 @@
 {{-       $brew = append $brew $line -}}
 {{-     end -}}
 {{-   else if eq $method "cask" -}}
-{{-     $brew = append $brew (printf "cask %s" ($spec.cask | quote)) -}}
+{{-     $val := $spec.cask -}}
+{{-     $package := $val -}}
+{{-     $requiresAdmin := false -}}
+{{-     if kindIs "map" $val -}}
+{{-       $package = $val.package -}}
+{{-       $requiresAdmin = get $val "requires_admin" | default false -}}
+{{-     end -}}
+{{-     $line := printf "cask %s" ($package | quote) -}}
+{{-     if $requiresAdmin -}}
+{{-       $brewAdmin = append $brewAdmin $line -}}
+{{-     else -}}
+{{-       $brew = append $brew $line -}}
+{{-     end -}}
 {{-   else if eq $method "apt" -}}
 {{-     $apt = append $apt $spec.apt -}}
 {{-   else if eq $method "dnf" -}}
@@ -86,7 +99,7 @@
 {{-   end -}}
 {{- end -}}
 
-{{- $hasAny := or (len $brew) (len $mas) (len $apt) (len $dnf) (len $uv) (len $script) -}}
+{{- $hasAny := or (len $brew) (len $brewAdmin) (len $mas) (len $apt) (len $dnf) (len $uv) (len $script) -}}
 {{- if $hasAny -}}
 #!/usr/bin/env bash
 {{ if eq $chezmoi.os "darwin" -}}
@@ -97,32 +110,43 @@
 true || source ../.chezmoitemplates/dotfiles_bashlib.sh
 
 dot::chezmoi_script_start {{ $title | shellQuote }}
-{{ if $brew }}
+{{ if or $brew $brewAdmin }}
 dot::step::start "ensure Homebrew is installed"
 if ! dot::has_command brew; then
     dot::step::fatal "NOT installed"
 fi
 dot::step::done
-
-dot::step::start "install formulae and casks"
+{{ range $batch := list
+    (dict "label" "install formulae and casks" "packages" $brew)
+    (dict "label" "install casks requiring administrator access" "packages" $brewAdmin) -}}
+{{ if $batch.packages }}
+dot::step::start {{ $batch.label | shellQuote }}
 brew bundle --no-upgrade --file=/dev/stdin <<'BREWEOF' || dot::step::fatal
-{{ range $line := $brew -}}
+{{ range $line := $batch.packages -}}
 {{ $line }}
 {{ end -}}
 BREWEOF
 dot::step::done
 {{ end -}}
+{{ end -}}
+{{ end -}}
 {{ if $mas }}
 dot::assert_has_commands mas
+
+dot::step::start "install App Store apps (administrator access)"
+installed_app_store_apps="$(mas list)" || dot::step::fatal "could not list installed apps"
+app_store_ids=()
 {{ range $name, $id := $mas }}
-dot::step::start {{ printf "install %s from the App Store" $name | shellQuote }}
-if mas list 2>/dev/null | grep -q {{ printf "^[[:space:]]*%s[[:space:]]" $id | shellQuote }}; then
-    dot::step::skipped "already installed"
-else
-    mas install {{ $id | shellQuote }} || dot::step::fatal
-    dot::step::done
+if ! grep -q {{ printf "^[[:space:]]*%s[[:space:]]" $id | shellQuote }} <<<"$installed_app_store_apps"; then
+    app_store_ids+=({{ $id | shellQuote }})
 fi
 {{ end -}}
+if [[ ${#app_store_ids[@]} -gt 0 ]]; then
+    mas install "${app_store_ids[@]}" || dot::step::fatal
+    dot::step::done
+else
+    dot::step::skipped "already installed"
+fi
 {{ end -}}
 {{ if $apt }}
 dot::step::start "update package sources"

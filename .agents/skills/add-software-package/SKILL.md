@@ -99,6 +99,31 @@ Its binaries remain available under the prefix returned by
 `brew --prefix <formula>`. This option is supported only for Homebrew formulas,
 not casks; platform gating still belongs in `packages.yml` via `only_when`.
 
+### Administrator access on macOS
+
+For a cask whose installation needs administrator authentication, use a table:
+
+```yaml
+wireshark-app:
+  cask:
+    package: wireshark-app
+    requires_admin: true
+```
+
+Ordinary casks can remain strings; a table without `requires_admin`, or with
+`requires_admin: false`, uses the ordinary install group. Check the current cask
+definition: `pkg` artifacts and installer scripts with `sudo: true` need admin
+access. This flag describes installation, not permissions requested when an app
+first runs. Keep it up to date when changing the installation method.
+
+The installer runs ordinary Homebrew packages first, then the marked casks in a
+separate Bundle invocation, followed by App Store apps. Homebrew runs as the
+current user and handles elevation internally. All `mas` installs require admin
+access, so they need no per-app flag; missing apps are installed in one call.
+Grouping reduces scattered prompts but does not override sudo timeouts or App
+Store authentication. `chezmoi-list-packages` labels these entries with `(admin)`
+(also inferred for APT and DNF on Linux).
+
 ### The mise tier
 
 A spec's `mise:` is either a string or a table:

@@ -60,8 +60,24 @@ properties:
                     before installing (e.g. https://mise.jdx.dev/rpm/mise.repo)
               additionalProperties: false
         cask:
-          type: string
-          description: Homebrew cask name
+          description: Homebrew cask name or object with package and optional admin requirement
+          oneOf:
+            - type: string
+              minLength: 1
+            - type: object
+              required: [package]
+              properties:
+                package:
+                  type: string
+                  minLength: 1
+                  description: Homebrew cask name
+                requires_admin:
+                  type: boolean
+                  description: |-
+                    Group this cask with installs that require administrator
+                    authentication. Homebrew still runs as the current user;
+                    its installer handles elevation. Defaults to false.
+              additionalProperties: false
         mas:
           description: |-
             Mac App Store app id (mas-cli). Preferred over brew/cask on macOS.

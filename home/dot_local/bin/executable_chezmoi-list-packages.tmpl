@@ -28,6 +28,7 @@
 {{-   $spec := get $specs $name -}}
 {{-   $method := includeTemplate "package_method.tmpl" (dict "spec" $spec "os" $chezmoi.os) -}}
 {{-   $detail := "-" -}}
+{{-   $requiresAdmin := has $method (list "mas" "apt" "dnf") -}}
 {{-   if eq $method "mas" -}}
 {{-     $detail = toString $spec.mas -}}
 {{-   else if eq $method "brew" -}}
@@ -41,7 +42,13 @@
 {{-       end -}}
 {{-     end -}}
 {{-   else if eq $method "cask" -}}
-{{-     $detail = $spec.cask -}}
+{{-     $val := $spec.cask -}}
+{{-     if kindIs "string" $val -}}
+{{-       $detail = $val -}}
+{{-     else -}}
+{{-       $detail = $val.package -}}
+{{-       $requiresAdmin = get $val "requires_admin" | default false -}}
+{{-     end -}}
 {{-   else if eq $method "apt" -}}
 {{-     $detail = $spec.apt -}}
 {{-   else if eq $method "dnf" -}}
@@ -78,6 +85,9 @@
 {{-     $detail = "(inline)" -}}
 {{-   else -}}
 {{-     $method = "none" -}}
+{{-   end -}}
+{{-   if $requiresAdmin -}}
+{{-     $detail = printf "%s (admin)" $detail -}}
 {{-   end -}}
 {{-   $line := printf "  %-28s %-8s %s" $name $method $detail -}}
 {{-   if eq $entry.list "packages" -}}
