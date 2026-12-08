@@ -1,4 +1,4 @@
-{{- $scriptsDir := joinPath .chezmoi.homeDir ".local" "share" "misc-scripts" -}}
+{{- $scriptsDir := joinPath .chezmoi.homeDir ".local" "share" "misc-scripts" "src" -}}
 {{- $files := list -}}
 {{- range $file := glob (joinPath $scriptsDir "*") -}}
 {{-   if not (hasPrefix (base $file) ".") -}}
@@ -7,7 +7,7 @@
 {{- end -}}
 #!/usr/bin/env bash
 
-# Scripts in misc-scripts repo:
+# Entries in misc-scripts/src:
 {{ range $file := $files -}}
 # {{ $file }}
 {{ end }}
@@ -24,21 +24,20 @@ BIN_DIR={{ joinPath .chezmoi.homeDir ".local/bin" | shellQuote }}
 # Ensure bin directory exists
 mkdir -p "$BIN_DIR"
 
-# Create symlinks for files with shebangs in repo root
+# Create symlinks for scripts in misc-scripts/src.
 if [[ -d "$SCRIPTS_DIR" ]]; then
     cd "$SCRIPTS_DIR" || dot::die "could not cd to scripts directory"
-    
-    # Use glob to get all files in root directory
+
     for script in *; do
         # Skip if it's a directory or doesn't exist
         [[ -d "$script" ]] && continue
         [[ ! -f "$script" ]] && continue
-        
+
         # Check if file has a shebang
         if head -n1 "$script" | grep -q "^#!"; then
             script_path="$SCRIPTS_DIR/$script"
             symlink_path="$BIN_DIR/$script"
-            
+
             # Check if symlink already exists
             if [[ -L "$symlink_path" ]]; then
                 # Check if it points to the same file
@@ -51,13 +50,13 @@ if [[ -d "$SCRIPTS_DIR" ]]; then
                     continue
                 fi
             fi
-            
+
             # Create new symlink
             ln -s "$script_path" "$symlink_path"
             echo "Linked: $script"
         fi
     done
-    
+
     dot::success "misc scripts symlinked"
 else
     dot::chezmoi_script_skipped "misc-scripts directory not found"
