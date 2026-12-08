@@ -9,11 +9,11 @@
 # to it freely without creating conflicts. It sources this file via a line
 # that a chezmoi script keeps in place.
 
-# mise's shims first on PATH, before the interactive-only part below, so a
-# non-interactive bash that reads this file gets mise's tools too.
+# Set up mise and Homebrew before the interactive-only part below, so a
+# non-interactive Bash that reads this file gets the same executable paths.
 # shellcheck source=/dev/null
-[[ -f $HOME/.config/bash/mise-shims.bash ]] && source "$HOME/.config/bash/mise-shims.bash"
-export BASH_ENV="$HOME/.config/bash/mise-shims.bash"
+[[ -f $HOME/.config/bash/path.bash ]] && source "$HOME/.config/bash/path.bash"
+export BASH_ENV="$HOME/.config/bash/path.bash"
 
 # Interactive shells only
 [[ $- != *i* ]] && return
@@ -39,6 +39,9 @@ fi
 for _brew in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
     if [[ -x $_brew ]]; then
         eval "$("$_brew" shellenv)"
+        # Remove Homebrew duplicates before adding interactive-only paths.
+        # shellcheck source=/dev/null
+        source "$HOME/.config/bash/path.bash"
         break
     fi
 done

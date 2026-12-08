@@ -48,6 +48,9 @@ fi
 
 eval "$("$BREW_PATH" shellenv)"
 
+# shellenv can prepend Homebrew directories already present after mise's shims.
+source "$HOME/.config/zsh/path.zsh"
+
 # ZSH completions: Homebrew adds its completions to fpath automatically
 # via shellenv. We just need to make sure fpath is set before compinit runs.
 HOMEBREW_PREFIX="$($BREW_PATH --prefix)"

@@ -1,0 +1,9 @@
+# Baseline executable paths for every zsh, without running Homebrew.
+_brew_prefix={{ if .is_macos }}/opt/homebrew{{ else }}/home/linuxbrew/.linuxbrew{{ end }}
+path=("${(@)path:#"$_brew_prefix/bin"}")
+path=("${(@)path:#"$_brew_prefix/sbin"}")
+path=("$_brew_prefix/bin" "$_brew_prefix/sbin" "${path[@]}")
+unset _brew_prefix
+
+# Keep mise's shims ahead of Homebrew so unmanaged tools can fall through.
+source "$HOME/.config/zsh/mise-shims.zsh"

@@ -34,12 +34,11 @@ if [[ -n "$GHOSTTY_BIN_DIR" && ! -x "$GHOSTTY_BIN_DIR/ghostty" ]]; then
 fi
 
 {{ end -}}
-# mise installs tools that scripts need too, so its shims go first on PATH here,
-# the one file every zsh reads (login or not, interactive or not). BASH_ENV
-# makes non-interactive bash started from here load its own setup.
-source "$HOME/.config/zsh/mise-shims.zsh"
-export BASH_ENV="$HOME/.config/bash/mise-shims.bash"
+# Every zsh needs mise and Homebrew on PATH, including non-interactive commands.
+# BASH_ENV makes non-interactive Bash children load their own baseline setup.
+source "$HOME/.config/zsh/path.zsh"
+export BASH_ENV="$HOME/.config/bash/path.bash"
 
 # Keep .zshenv minimal — it runs for ALL zsh invocations (scripts, subshells, etc.)
 # Only things every shell and script must have belong here (locale, PATH for
-# mise). Everything else goes in .zshrc (interactive shells only).
+# mise and Homebrew). Everything else goes in .zshrc (interactive shells only).

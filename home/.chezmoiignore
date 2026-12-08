@@ -12,7 +12,6 @@
 # MacOS only files
 {{ if ne .chezmoi.os "darwin" }}
 .config/iterm2/
-.bash_profile
 Library/
 .config/zsh/zsh.d/050_ssh.zsh
 .config/zsh/zsh.d/020_dirs_obsidian.zsh

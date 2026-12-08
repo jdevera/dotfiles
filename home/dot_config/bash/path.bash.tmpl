@@ -1,0 +1,14 @@
+# Baseline executable paths for Bash startup and non-interactive BASH_ENV loads.
+_brew_prefix={{ if .is_macos }}/opt/homebrew{{ else }}/home/linuxbrew/.linuxbrew{{ end }}
+IFS=: read -r -a _brew_path <<< "$PATH"
+_brew_new_path="$_brew_prefix/bin:$_brew_prefix/sbin"
+for _brew_dir in "${_brew_path[@]}"; do
+    [[ -z $_brew_dir || $_brew_dir == "$_brew_prefix/bin" || $_brew_dir == "$_brew_prefix/sbin" ]] && continue
+    _brew_new_path+=":$_brew_dir"
+done
+export PATH="$_brew_new_path"
+unset _brew_prefix _brew_path _brew_dir _brew_new_path
+
+# Keep mise's shims ahead of Homebrew so unmanaged tools can fall through.
+# shellcheck source=/dev/null
+source "$HOME/.config/bash/mise-shims.bash"

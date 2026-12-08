@@ -61,6 +61,26 @@ config, half-bootstrapped machine). One minimal, self-sufficient file:
 appends to it, and they can have it. A chezmoi script just keeps one line in
 there that loads the managed file.
 
+### Command environments
+
+The shell-specific `.config/zsh/path.zsh` and `.config/bash/path.bash`
+helpers put mise shims first, followed by Homebrew's `bin` and `sbin`.
+Chezmoi renders a fixed Homebrew prefix: `/opt/homebrew` on macOS and
+`/home/linuxbrew/.linuxbrew` on Linux. The helpers run no external commands
+and can be sourced repeatedly without duplicating their managed PATH entries.
+The fixed entries are harmless when Homebrew is not installed.
+
+Zsh loads its helper from `.zshenv` and restores the order in `.zprofile`
+after login-time PATH changes. Bash uses the managed `.bash_profile` on both
+platforms and loads its helper through login and interactive startup, and
+through the exported `BASH_ENV` for non-interactive children. A standalone
+`bash -c` with a cleared environment needs its launcher
+to supply `BASH_ENV`; plain `sh -c` inherits PATH without reading these files.
+
+Changes do not update the environment of existing long-lived processes.
+Refresh their environment or relaunch them if they start children with a
+stale PATH. Newly started zsh processes read the updated helper themselves.
+
 ### Starship Prompt ✨
 
 Fancy prompt with [Starship](https://starship.rs/), Catppuccin colors, and
