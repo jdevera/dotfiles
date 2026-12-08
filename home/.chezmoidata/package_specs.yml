@@ -315,8 +315,6 @@ softwarePackages:
     cask: private-internet-access
   rocket:
     cask: rocket
-  shottr:
-    cask: shottr
   vlc:
     cask: vlc
   windows-app:

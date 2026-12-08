@@ -130,8 +130,6 @@ packages:
     only_when: [macos]
   - name: rocket
     only_when: [macos]
-  - name: shottr
-    only_when: [macos]
   - name: vlc
     only_when: [macos]
   - name: windows-app
