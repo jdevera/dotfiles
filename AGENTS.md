@@ -146,6 +146,15 @@ External tools pulled via chezmoi's external mechanism (git repos, archives). Ea
 
 All secrets are stored in 1Password and accessed via `onepasswordRead` in templates. Never hardcode sensitive values.
 
+## Local Work and Verification
+
+Keep design drafts, exploratory work, and temporary verification files in the
+repository's ignored `.local/` directory.
+
+Write and run temporary tests when they help verify a change. Discuss any
+proposed committed tests or test suite with the operator and get their
+explicit approval before including them in a commit.
+
 ## Git Commit Convention
 
 Commit messages follow the format: `Component: Short description`
@@ -172,10 +181,10 @@ When an AI assistant materially authors a change, include the matching GitHub tr
 `Co-authored-by: Codex <noreply@openai.com>` for Codex. Omit the trailer when
 there was no AI-authored contribution.
 
-## Chezmoi Documentation
+## Chezmoi Behavior
 
-When you need chezmoi information, use these sources in order:
-
-1. **Built-in knowledge** - Claude has extensive chezmoi knowledge from training
-2. **`chezmoi help <command>`** - Run via Bash for command-specific details
-3. **Online docs** - Fetch from `https://www.chezmoi.io/` (note: may reference newer chezmoi versions than installed)
+General overviews can rely on built-in knowledge, `chezmoi help`, or the
+official docs. For specific behavior, verify it in the upstream source using
+a local Git checkout. Reuse an existing checkout or clone it with Git. Match
+the installed version or commit when investigating behavior on this machine.
+Use the checkout for source inspection, not the GitHub API.

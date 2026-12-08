@@ -1,3 +1,4 @@
+/.local/
 vim/.netrwhist
 vim/bundle/*
 vim/local/*
